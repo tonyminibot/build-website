@@ -59,6 +59,22 @@ curl -s -X POST https://api.makeawebsite.app/api/v1/sites \
 
 **Write a good description:** include the business name, what it does, location, hours, key offerings/menu, the vibe/style, and the goal (bookings, contact, sign-ups). Only use information the user gave you or that you can verify — do not invent details (a phone number, address, or claims). Accurate-but-sparse beats made-up. There is a helper at [scripts/create.sh](scripts/create.sh).
 
+**Attach photos (optional).** Pass the user's real images inline so the site uses them instead of stock/placeholder art — a logo, storefront, product, or headshot makes the result far better. Add an `images` array (works on create AND on `POST /sites/{id}/changes`):
+
+```jsonc
+{
+  "description": "…",
+  "images": [
+    { "data": "<base64>", "filename": "logo.png", "caption": "company logo" },
+    { "data": "data:image/jpeg;base64,…", "caption": "the storefront at golden hour" }
+  ]
+}
+```
+
+- `data` is base64 image bytes — raw, or a full `data:` URL. `caption` (optional) hints what it shows / where to use it.
+- Limits: **up to 6 images, ≤3MB each**; keep the whole request body under ~4.5MB (base64 inflates ~33%) — downscale large photos first. Over-limit returns `400 invalid_request`.
+- Only send images the user actually provided — never invent or scrape photos. On a change, e.g. `{"message":"add this photo to the about section","images":[…]}`.
+
 ## Step 3 — Wait for the build, then share the preview
 
 ```bash
